@@ -1,34 +1,153 @@
 :root {
   color-scheme: dark;
+
+  /* colors, from back to front */
   --bg: #1a0a10;
-  --hover: #4a1020;
-  --text: #fff1ee;
-  --soft: #d9a5a8;
+  --shadow: #0d0408;
+  --panel: #2d101b;
+  --button: #4a1a2b;
+  --button-edge: #1f0a12;
   --red: #ff3b57;
+  --red-edge: #a8142e;
+
+  --text: #fff1ee;
+  --soft: #dfb0b3;
+
+  --px: 4px; /* size of one "pixel" */
+  --pop: cubic-bezier(.34, 1.56, .64, 1); /* overshoots a little, so things bounce */
+
+  /* square with pixel-cut corners */
+  --corners: polygon(
+    0 var(--px), var(--px) var(--px), var(--px) 0,
+    calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
+    100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
+    var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))
+  );
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Pixelify Sans', monospace; }
-#root { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 88px 24px; }
 
-.card { width: 100%; max-width: 342px; padding: 0 16px; }
-.heart { display: block; width: 72px; height: 64px; fill: var(--red); }
-h1 { white-space: nowrap; margin: 28px 0 4px; font-size: clamp(32px, 10vw, 40px); font-weight: 500; line-height: 1.15; }
-p { margin: 0 0 36px; font-size: 22px; color: var(--soft); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pixelify Sans', monospace;
+}
 
-/* links */
-.link { display: flex; align-items: center; gap: 14px; height: 60px; margin: 0 -16px; padding: 0 16px; font-size: 26px; color: inherit; text-decoration: none; }
-.link__arrow { color: var(--red); }
-.link__name { flex-grow: 1; }
-.link:active, .link:focus-visible { background: var(--hover); }
-@media (hover: hover) { .link:hover { background: var(--hover); } }
+#root {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 96px 20px 48px;
+}
 
-/* share */
-.share { position: fixed; top: 20px; right: 20px; display: flex; align-items: center; gap: 12px; }
-.share__message { font-size: 18px; color: var(--soft); }
-.share__button { width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); cursor: pointer; }
+/* ---- popup ---- */
+.popup {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  filter: drop-shadow(0 8px 0 var(--shadow));
+  animation: pop-in .45s var(--pop) backwards;
+}
+
+.popup__panel {
+  padding: 68px 24px 28px;
+  background: var(--panel);
+  clip-path: var(--corners);
+  text-align: center;
+}
+
+/* the heart sits on the top edge of the popup */
+.heart {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 54px);
+  top: -48px;
+  width: 108px;
+  height: 96px;
+  fill: var(--red);
+  filter: drop-shadow(0 6px 0 var(--red-edge));
+  animation: pop-in .5s .25s var(--pop) backwards, beat 2.4s 1.4s infinite;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 10vw, 40px);
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+p { margin: 4px 0 28px; font-size: 20px; color: var(--soft); }
+
+nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+/* ---- buttons: lift on hover, sink when pressed ---- */
+.button {
+  --face: var(--button);
+  --edge: var(--button-edge);
+  --depth: 6px;
+  border: 0;
+  background: var(--face);
+  color: var(--text);
+  box-shadow: inset 0 calc(var(--depth) * -1) 0 var(--edge);
+  clip-path: var(--corners);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s var(--pop), background-color .12s;
+}
+
+@media (hover: hover) {
+  .button:hover { --face: var(--red); --edge: var(--red-edge); color: var(--bg); transform: translateY(-3px); }
+}
+.button:focus-visible, .button:active { --face: var(--red); --edge: var(--red-edge); color: var(--bg); outline: none; }
+.button:active { --depth: 2px; transform: translateY(4px); }
+
+/* ---- links ---- */
+.link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 66px;
+  padding: 0 20px 6px;
+  font-size: 24px;
+  text-decoration: none;
+}
+.link__icon { font-size: 26px; }
+.link__name { flex-grow: 1; text-align: left; }
+.link__arrow { transition: transform .18s var(--pop); }
+.link:hover .link__arrow { transform: translateX(5px); }
+
+/* ---- share ---- */
+.share { position: fixed; z-index: 2; top: 20px; right: 20px; display: flex; align-items: center; gap: 12px; }
+.share__button { width: 52px; height: 54px; display: grid; place-items: center; padding: 0 0 6px; }
 .share__button svg { width: 22px; height: 26px; }
-.share__button:active { background: var(--red); }
-@media (hover: hover) { .share__button:hover { background: var(--red); } }
+.share__message:not(:empty) {
+  padding: 10px 14px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 18px;
+  clip-path: var(--corners);
+  animation: pop-in .3s var(--pop);
+}
 
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+/* ---- animations ---- */
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(.7); }
+}
+@keyframes beat {
+  0%, 24%, 100% { transform: none; }
+  6%, 18% { transform: scale(1.08); }
+  12% { transform: scale(1.01); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* very small phones */
+@media (max-width: 340px) {
+  .popup__panel { padding-inline: 16px; }
+  .link { gap: 12px; padding-inline: 16px; }
+}

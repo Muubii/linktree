@@ -6,19 +6,21 @@ export default function App() {
   return (
     <>
       <ShareButton />
-      <main className="card">
+      <main className="popup">
         <PixelHeart />
-        <h1>Hi, I'm Sam :&gt;</h1>
-        <p>nice too meet u!</p>
-        <nav aria-label="Social links">
-          {links.map(({ name, url, icon: Icon }) => (
-            <a key={name} className="link" href={url} target="_blank" rel="noreferrer">
-              <span className="link__arrow" aria-hidden="true">&gt;</span>
-              <span className="link__name">{name}</span>
-              <Icon aria-hidden="true" />
-            </a>
-          ))}
-        </nav>
+        <div className="popup__panel">
+          <h1>Hi, I'm Sam :&gt;</h1>
+          <p>nice too meet u!</p>
+          <nav aria-label="Social links">
+            {links.map(({ name, url, icon: Icon }) => (
+              <a key={name} className="button link" href={url} target="_blank" rel="noreferrer">
+                <Icon className="link__icon" aria-hidden="true" />
+                <span className="link__name">{name}</span>
+                <span className="link__arrow" aria-hidden="true">&gt;</span>
+              </a>
+            ))}
+          </nav>
+        </div>
       </main>
     </>
   );
